@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vehicle Number Plate Recognition</title>
+
+  <!-- OpenCV.js -->
+  <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+
+  <!-- Tesseract.js -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 20px;
+    }
+    canvas {
+      border: 2px solid black;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Vehicle License Plate Recognition</h2>
+
+<input type="file" id="imageInput" accept="image/*"><br><br>
+
+<canvas id="canvas"></canvas>
+
+<h3>Detected Number Plate:</h3>
+<p id="result">---</p>
+
+<script>
+let imgElement = document.createElement("img");
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+document.getElementById("imageInput").addEventListener("change", function (e) {
+  let file = e.target.files[0];
+  let reader = new FileReader();
+
+  reader.onload = function () {
+    imgElement.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+imgElement.onload = function () {
+  canvas.width = imgElement.width;
+  canvas.height = imgElement.height;
+  ctx.drawImage(imgElement, 0, 0);
+
+  let src = cv.imread(canvas);
+  let gray = new cv.Mat();
+
+  cv.cvtColor(src, gray, cv.COLOR_BGR2GRAY);
+  cv.imshow(canvas, gray);
+
+  // OCR using Tesseract
+  Tesseract.recognize(
+    canvas,
+    'eng'
+  ).then(({ data: { text } }) => {
+    document.getElementById("result").innerText = text;
+  });
+
+  src.delete();
+  gray.delete();
+};
+</script>
+
+</body>
+</html>
